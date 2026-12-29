@@ -191,15 +191,29 @@ function unlock(){
 for(const name of ['keydown','pointerdown','pointerup','touchstart','touchend','click'])listen(window,name,unlock)
 listen(window,'keydown',e=>{keys.add(e.code);})
 listen(window,'keyup',e=>keys.delete(e.code))
-function clear(){keys.clear();touch.clear();stick.fill(0);get('b').style.transform=''}
+const touchControls=[];function clear(){keys.clear();touch.clear();touchControls.forEach(m=>m.clear());stick.fill(0);get('b').style.transform=''}
 listen(window,'blur',clear)
 ui.querySelectorAll('nav button').forEach((el,i)=>{
  function move(e){if(i||!touch.has(e.pointerId))return
  let a=el.getBoundingClientRect(),x=e.clientX-a.left-51,y=e.clientY-a.top-51,n=Math.max(32,Math.hypot(x,y))
  stick[0]=x/n;stick[1]=-y/n;get('b').style.transform='translate('+32*x/n+'px,'+32*y/n+'px)'}
- el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);touch.set(e.pointerId,i);move(e)}
+ const owned=new Map();touchControls.push(owned)
+ function release(pointer){if(!owned.has(pointer))return;owned.delete(pointer);touch.delete(pointer);if(!i){stick.fill(0);get('b').style.transform=''};if(el.hasPointerCapture(pointer))el.releasePointerCapture(pointer)}
+ function clearTouches(onlyTouch=false){for(const [pointer,type] of owned)if(!onlyTouch||type==='touch')release(pointer)}
+ function end(e){release(e.pointerId)}
+ function lost(e){if(e.target!==el&&el.hasPointerCapture(e.pointerId))return;end(e)}
+ function recover(e){if(e.pointerType==='touch'&&e.isPrimary)clearTouches(true)}
+ function on(target,name,fn,capture=true){target.addEventListener(name,fn,{signal:events.signal,capture})}
+ el.onpointerdown=e=>{recover(e);el.setPointerCapture(e.pointerId);touch.set(e.pointerId,i);owned.set(e.pointerId,e.pointerType);move(e)}
  el.onpointermove=move
- el.onlostpointercapture=e=>{touch.delete(e.pointerId);if(!i){stick.fill(0);get('b').style.transform=''}}
+ el.onpointerup=el.onpointercancel=end
+ el.onlostpointercapture=lost
+ for(const name of ['pointerup','pointercancel'])on(window,name,end)
+ on(window,'lostpointercapture',lost)
+ on(window,'pointerdown',recover)
+ for(const name of ['touchend','touchcancel'])on(window,name,e=>{if(e.touches.length===0)clearTouches(true)})
+ on(window,'blur',()=>clearTouches(),false)
+ on(document,'visibilitychange',()=>{if(document.hidden)clearTouches()})
 })
 let pixel=Math.min(devicePixelRatio,phone?1.25:1.65)
 function resize(){c.aspect=innerWidth/innerHeight;c.fov=c.aspect<.8?76:58;c.updateProjectionMatrix();r.setPixelRatio(pixel);r.setSize(innerWidth,innerHeight)}

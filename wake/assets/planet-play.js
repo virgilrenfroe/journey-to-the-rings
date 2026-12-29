@@ -29,9 +29,22 @@ function move(e){
 if(active!==e.pointerId||id!=='stick')return
 let b=el.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,z=e.clientY-b.top-b.height/2,d=Math.max(32,Math.hypot(x,z))
 sticks[0]=x/d;sticks[1]=z/d;el.firstChild.style.transform='translate('+32*x/d+'px,'+32*z/d+'px)'}
-el.onpointerdown=e=>{if(active!=null)return;active=e.pointerId;el.setPointerCapture(active);input(id);move(e)}
+let type
+function on(target,name,fn,capture=true){target.addEventListener(name,fn,{signal:signal.signal,capture})}
+function release(){if(active==null)return;const previous=active;active=null;keys.delete(id);if(id==='stick'){sticks.fill(0);el.firstChild.style.transform=''};if(el.hasPointerCapture(previous))el.releasePointerCapture(previous)}
+function end(e){if(active!==e.pointerId)return;release()}
+function lost(e){if(e.target!==el&&active===e.pointerId&&el.hasPointerCapture(active))return;end(e)}
+function recover(e){if(e.pointerType==='touch'&&e.isPrimary&&type==='touch')release()}
+el.onpointerdown=e=>{recover(e);if(active!=null)return;active=e.pointerId;type=e.pointerType;el.setPointerCapture(active);input(id);move(e)}
 el.onpointermove=move
-el.onlostpointercapture=e=>{if(active!==e.pointerId)return;active=null;keys.delete(id);if(id==='stick'){sticks.fill(0);el.firstChild.style.transform=''}}}
+el.onpointerup=el.onpointercancel=end
+el.onlostpointercapture=lost
+for(const name of ['pointerup','pointercancel'])on(window,name,end)
+on(window,'lostpointercapture',lost)
+on(window,'pointerdown',recover)
+for(const name of ['touchend','touchcancel'])on(window,name,e=>{if(e.touches.length===0&&type==='touch')release()})
+on(window,'blur',()=>release(),false)
+on(document,'visibilitychange',()=>{if(document.hidden)release()})}
 const springs=[34,82,132,180],dist=(d,x=path(d))=>hypot(p.x-x,p.z+d)
 const fountains=['Pod fountain','Bloom fountain','Aurora fountain','Star fountain']
 function place(d,count,x){
@@ -253,5 +266,5 @@ if(!preview){let saved=[t,n,ages,heading,end,phase],P=p.clone(),F=focus.clone()
 restore=()=>{[t,n,ages,heading,end,phase]=saved;p.copy(P);focus.copy(F);get('result').hidden=phase!=='complete'}}
 preview=true;n=i===1?3:i?4:0;ages=Array(n).fill(t-2);end=i===2?7:0;phase=end?'complete':'playing';heading=i?Math.PI:0
 p.set(i===1?-1:0,1.8,-[0,158,208][i]);focus.set(p.x,0,p.z);get('result').hidden=true},
-dispose(){signal.abort();scene.remove(root);root.children.forEach(m=>{m.dispose?.();if(!m.material)return;if(m.material!==stone)m.material.dispose();m.geometry.dispose()});for(let id of ['stick','Space','ShiftLeft','replay'])get(id).onclick=get(id).onpointerdown=get(id).onpointermove=get(id).onlostpointercapture=null}}
+dispose(){signal.abort();scene.remove(root);root.children.forEach(m=>{m.dispose?.();if(!m.material)return;if(m.material!==stone)m.material.dispose();m.geometry.dispose()});for(let id of ['stick','Space','ShiftLeft','replay'])get(id).onclick=get(id).onpointerdown=get(id).onpointermove=get(id).onlostpointercapture=get(id).onpointerup=get(id).onpointercancel=null}}
 }

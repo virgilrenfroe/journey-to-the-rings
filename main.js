@@ -80,3 +80,5 @@ stages.forEach(({test},i)=>{
  for(const key in test)if(key!=='near')window.gameTest[key]=(...args)=>place(i,key,args)
 })
 window.gameCapture=i=>{dismiss();return stages[stage].capture(i)}
+for(const event of ['selectstart','contextmenu','dragstart','gesturestart','gesturechange','gestureend'])document.addEventListener(event,e=>e.preventDefault(),{passive:false})
+document.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false})
