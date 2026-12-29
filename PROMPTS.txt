@@ -1,0 +1,159 @@
+JOURNEY TO THE RINGS
+
+Prompts used to build the three stages and join them
+
+============================================================
+STAGE 1 — WAKE THE PLANET
+============================================================
+
+--- Initial build ---
+
+Build a standalone, roughly 90-second playable three.js stage, "Wake the planet", from the attached approved sea-crossing game. View the screenshots and reuse its modules and main.js. Preserve the approved night-indigo sky, striped ringed planet with its rings fully above the horizon, glowing sea, textured orange formations, lighting, and characters. The captain must face his direction of travel. Watchers wear clear bubble helmets and cheer while facing the captain.
+
+**Play:** Start in a quiet, dim rocky basin with the Golden Reader Captain in his warm spotlight and a small crowd. Follow a short path through four compact regions: a layered-rock canyon, a forest of folded alien plants, a crystal terrace, and a shore-side ridge. A short optional side branch can hold a few bonus stars. Each region has one dormant heart, a sculpted layered crystal bud among rocks and roots. Jump onto its base to wake it. Touching smaller seed pods sends out light and guides the player to the next heart. Waking a heart spreads branching iridescent teal, violet and pink veins along the terrain; nearby plants unfold and bloom, spores rise, and Watchers gather to cheer. Keep the route readable with faint pulses in dormant veins.
+Include forgiving hops over shallow crevices, springy mushroom-like plants, and one short gap to cross with a dash. If the captain falls, float him back to the last safe checkpoint. Use simple collisions and no physics engine.
+After the fourth heart wakes, send light all the way to the shore and glide the camera smoothly behind the captain to a stable shoreline checkpoint, where the first orange sea platforms rise ahead. Then show a brief result and a Replay button.
+
+**Controls:** Reuse the sea crossing's controls: WASD/arrows move relative to the camera, Space jumps, Shift dashes; phones get simultaneous multitouch with a left joystick and separate Jump and Dash buttons. Use a smooth follow camera. Start immediately. No settings panel or title banner.
+
+**Environment:** Keep every region richly filled with dense, varied, instanced composite rocks, plants and crystals; no empty stretches. Desktop maximum 1,500,000 triangles and 120 draw calls per frame; phones 500,000 triangles and 70 draw calls, including instances and shadows. Keep GPU instancing, frustum culling, three smooth LODs, and the small F-key FPS, triangle and draw-call counter; clicking it hides it.
+
+**Music:** Reuse attached space-audio.js and space-audio-core.js exactly enough to preserve this synthesized music. Adapt the finite 24-second piece into a seamless loop throughout the stage and replay. Start audio only on the first keyboard, click or touch input, supporting iPhone touch ending events, and set navigator.audioSession.type = 'playback' when available.
+
+**Output:** Keep the new stage modular in planet-play.js, with a clean interface to create, start, update, reset and dispose of it and report completion, so it can later join the sea stage. Save hero.js, environment.js, effects.js, supporting modules, main.js and package.json, all bundled into a self-contained index.html in the workspace root. Expose window.gameCapture(stage) to render without changing saved progress: 0 opening basin, 1 a heart awakening nearby plants, 2 the shoreline finale. Expose read-only window.gameState() with captain position, phase, awakened hearts and audio status. Briefly test movement, jumping, awakening hearts, recovery and replay.
+
+--- Second build ---
+
+Make three focused changes to the attached Wake the planet three.js game. Build from the attached modules, main.js and screenshots. Keep everything else unchanged, including the approved look, characters, controls, music, existing heart rewards, performance budget, F counter, gameCapture and modular structure.
+
+1. **Solid walkway.** During play, including near the last gap ("Jump + Dash across", 3/4 hearts), rippling water covers the entire walkway between the rock borders. Fix the cause. Check the floor visibility calculation in planet-play.js (ground.count), any overlapping sea geometry, and the floor material. Keep the entire walkable route as clearly recognizable, dry stone paving with visible stone sides, well above the water and its waves, from the starting area to the final shoreline checkpoint. Match the visible surface to the captain's walking height.
+
+2. **Gaps.** Make every gap clearly visible, with distinct contrasting edges on both sides, a visible drop, and a clear landing area. Shorten the gaps and add a little landing forgiveness so every crossing is comfortably clearable on keyboard and phone; the player felt the second gap may be too wide. The longest one is 5.6 units (162 to 167.6). Keep short gaps crossable with a normal jump, and make any jump-and-dash gap crossable with a generous margin. Generate the floor, collision and gap markers from the same gap definitions.
+
+3. **More reward moments.** The player loved that jumping on a heart brings out the Watchers and other effects. Keep those heart moments and add four more small, varied, lightweight reward moments spaced along the route, each triggered by a player action. For example: bounce on a spring mushroom to launch glowing seed pods and reveal Watchers; collect a short chain of seed pods to make nearby plants bloom and release floating lights; cross a gap to light both banks in an arch; or dash through a marked cluster to set off a wave of crystals and light. Use the existing instanced geometry and Watcher crowd where possible, so additions stay cheap. Make each trigger easy to discover with a subtle visual cue, optional to trigger, and repeatable after replay. Watchers must wear clear bubble helmets and face the captain while cheering.
+
+Keep within the existing performance budget. Set gameCapture(1) to show the later walkway and a clearly visible gap, while keeping capture 0 and 2. Add the list of triggered reward moments to window.gameState(). Verify the walkway along the whole route, test crossing every gap, and test the new triggers. Report in a sentence each how to trigger the new moments.
+
+Save the reusable assets modules, main.js and package.json, and bundle everything into a self-contained index.html in the workspace root.
+
+--- Final revision ---
+
+Make four focused fixes to the attached Wake the planet game, building from its modules, main.js and screenshots. Keep everything else unchanged, including the solid stone walkway, approved look, controls, music, existing rewards, performance budget, F counter, gameCapture and modular structure.
+
+1. **Final gap is still too wide.** It currently runs from 162 to 166 (4 units). In planet-play.js, normal walking speed is 3.18 units/s, jump velocity is 9 and gravity is 17. A normal jump lasts about 1.05 s and carries the captain only about 3.34 units, even when jumping from the exact edge. Both sides are at the same height, 1.8, and the landing tolerance adds only 0.42 units, so the most he can cross is about 3.76 units; dash would be needed. Make the final gap about 1.75 units wide, like the other three, by extending the solid stone walkway. Keep the visible floor, collision and edge markers consistent. Change the "Jump + Dash across" prompt to a simple jump instruction such as "Jump across".
+
+2. **Collected crystal remains visible.** The crystal collected when jumping across the mushroom plant to trigger a reward stays visible. Make that crystal disappear on collection like the other crystals, and check every mushroom and reward crystal for the same problem. For reference, mushrooms are offset 1.4 units from the path, while seed collection only checks a 1.2-unit radius around each seed; the crystal cluster at 174 is also drawn unconditionally.
+
+3. **Every mushroom rewards the player.** Currently only the mushroom at 34 triggers a reward. Make all four mushrooms (34, 82, 132 and 180) trigger a lightweight reward moment on bounce. Later effects currently fall into the Crystal wave branch if they use a new name, so keep each existing effect and give the additional moments suitable effects.
+
+4. **Watchers at every reward.** The crowd getter in planet-play.js moves Watchers only for Pod fountain; other rewards leave them at the previous heart. At every reward moment, including all mushrooms, make the helmeted Watchers visibly appear beside the captain and cheer for a few seconds, facing him and unobscured on desktop and portrait phones.
+
+**Test hook:** Expose window.gameTest.beforeFinalGap(), which immediately puts the game into normal live play with the captain standing on the center of the walkway about 0.4–0.7 units before the final gap, facing forward, after three awakened hearts, with the camera snapped into place. It must clear any capture preview and must not freeze the game. Include the final gap's start and end in window.gameState(). Also expose window.gameTest.beforeMushroom(index), placing the captain in live play on the center path one unit before the indexed mushroom, for testing all four.
+
+Keep within the existing budget. Save reusable assets modules, main.js and package.json, and bundle everything into a self-contained index.html in the workspace root.
+
+============================================================
+STAGE 2 — SEA CROSSING
+============================================================
+
+--- Initial build ---
+
+Turn the attached approved space three.js scene into one forgiving, fun playable sample of about 60 seconds: hop across the glowing sea as the Golden Reader Captain. View the screenshots and reuse the attached modules and main.js.
+
+**Look:** Preserve the approved night-indigo look, glowing sea and iridescent veins, lighting, characters, and richly textured orange formations. Keep the planet and its entire rings, including outer dust, above the horizon in every gameplay view; the planet can stay somewhat larger than in the current wide screenshot if it still fits. Extend the route by reusing and instancing the existing formations, with dense varied surroundings along both sides and no empty stretches. Watchers wear clear bubble helmets and cheer from small shores and islets, always facing the captain.
+
+**Play:** About 12–15 platforms, with a clear safe route and one optional harder branch containing bonus stars; both end at a broad final platform. Platforms rise and sink rhythmically, with a stable starting platform. Before a platform sinks, give a clear visible warning (bobbing and a color pulse) with enough time to leave. Make hops forgiving with generous landing areas, a little coyote time and jump buffering. Carry the captain along with whichever platform he stands on. Use simple collision shapes and original code, no physics engine. Each landing spreads orange, pink and cyan glow through that platform and sends a glowing ring across the water. Near the end, add a few simple glowing sea creatures that scatter as he passes, only if this fits cheaply within the budget. If he falls into the sea, float him gently back to the last lit platform without losing everything. Reaching the final platform shows a brief result (time, landings, bonus stars) and a Replay button that fully resets the route.
+
+**Controls:** Start playing immediately. Keyboard: WASD/arrows to move relative to the camera, Space to jump, Shift to dash. Phones: simultaneous multitouch with a left virtual joystick and separate Jump and Dash buttons, in portrait and landscape, without page scrolling or zooming. Use a smooth follow camera that keeps the captain and the next platforms visible. No settings panel, title banner, or blocking start screen; only minimal controls and progress.
+
+**Performance:** Desktop maximum 1,500,000 triangles and 120 draw calls per frame; phones 500,000 triangles and 70 draw calls, including instances and shadows. Keep GPU instancing, frustum culling and three smooth distance-based LODs. Keep the small F-key counter showing FPS and actual renderer.info triangles and draw calls; clicking it hides it, and F brings it back. Hide it during screenshot capture.
+
+Save reusable ES modules hero.js, environment.js, effects.js and play.js (plus any supporting modules), main.js and package.json. Deliver a self-contained index.html in the workspace root with everything bundled. Expose window.gameCapture(stage), which immediately poses and renders three representative gameplay views without changing saved scores: 0 wide view of the opening route, 1 a landing with spreading glow, 2 the branch or final stretch. Expose a small read-only window.gameState() returning the captain's position and current platform for input testing. Render and test movement, jumping, carrying, falling, touch controls and replay as far as your environment allows.
+
+--- Reward moments ---
+
+Add reward moments to the attached sea-crossing game. Model them on the attached Wake the planet reward behavior in planet-play.js and hero.js, and on mushroom-reward.png, where helmeted Watchers appear beside the captain and cheer. Keep the existing look, route, rising and sinking platforms, controls, falling and recovery, result and replay, performance budget, F counter, gameCapture and modular structure. Do not add hazards or change collision shapes.
+
+The sea stage has no reward moments yet. Its Watchers stay in their default places. The three bonus stars sit on the optional branch platforms, route indices 12, 13 and 14, and each star already shrinks away when that platform is lit. Glowing sea creatures near the end scatter as the captain passes.
+
+1. Every bonus star gives a reward when the captain collects it by landing on its platform. Keep the star gone after collection, including after a fall and return.
+2. When the glowing sea creatures scatter because the captain passes them, trigger one reward moment.
+3. Add two more varied reward moments on the safe route, triggered by the player's own actions, such as landing on a platform while its sink warning is showing and then leaving safely, or landing after a dash. Every action of the same kind must give the same reward. Do not reward every ordinary landing.
+4. At every reward moment, make the helmeted Watchers visibly appear beside the captain and cheer for a few seconds, facing him and unobscured on desktop and portrait phones. Use the cheer placement from the reference.
+5. Keep each reward lightweight: a short burst of glow, rings or sparkles in the existing palette.
+
+Expose rewardMoments in window.gameState(). Add window.gameTest.beforeBonusStar(index), which puts the captain in live play on the platform just before bonus star index 0, 1 or 2, and window.gameTest.beforeCreatures(), which puts him in live play just before the sea creatures scatter. These hooks must not freeze the game.
+
+Save reusable assets modules, main.js and package.json, and bundle everything into a self-contained index.html in the workspace root.
+
+============================================================
+STAGE 3 — FLIGHT TO THE RINGS
+============================================================
+
+--- Initial build ---
+
+Build a standalone, roughly 90-second playable three.js stage, "Flight to the rings", from the attached approved sea-crossing game. View the screenshots and reuse the attached modules and main.js. Keep the same night-indigo look, palette, lighting, textured orange formations, and the same striped ringed planet with its colors and ring tilt.
+
+**Opening and route:** Start automatically with the Golden Reader Captain rising in a golden beam from the broad final sea platform, then glide the camera smoothly into a chase view. Fly away from the glowing sea toward the planet and continue along its rings. Keep the whole journey filled with varied detail; no empty stretches. Use dense, varied instancing of recognizable layered rocks, fractured ice and crystal clusters, with layered near and far scenery.
+
+**Flight:** Automatic forward movement with forgiving, assisted flight and a smooth chase camera. The captain must clearly face the direction of travel: tilt him forward into a flying pose, with his face and chest toward the flight path and his cape behind him, banking gently when turning. Do not have him fly backward or face the camera as he did at times in the previous stage. Use the same controls: WASD/arrows to move, Space to flutter upward, Shift to dash. On phones, support simultaneous multitouch with a left virtual joystick and separate Flutter and Dash buttons, in portrait and landscape. Keep him within a soft flight corridor and use simple collision checks, no physics engine.
+
+**Gameplay:** Place readable, slow-drifting debris with wide safe gaps that are visible well in advance, plus trails of cream, cyan and lilac stars. Give the captain three shields. A collision removes one shield and gives brief invulnerability; collecting stars restores lost shields. Losing the last shield returns him to the latest checkpoint with restored shields. Use a few checkpoints and save progress consistently.
+
+**Finale:** End with a sequence of arches. Passing through the last one sends a wave of light around the entire ring system. Follow with a brief celebration: helmeted Little Watchers in clear bubble helmets cheer while facing the captain, sending up streams of light. Then show a short result with time and stars, and a Replay button that fully resets the stage.
+
+**Modular structure:** Put this stage's gameplay in a new reusable rings-play.js module that exports a clean interface to create, start, update, reset and dispose of the stage and reports completion, so it can later be joined to the sea stage. Keep shared assets separate as hero.js, environment.js, effects.js and supporting modules. main.js should only start this standalone stage. Save main.js and package.json, and deliver a self-contained index.html in the workspace root with everything bundled.
+
+**Performance and UI:** Desktop maximum 1,500,000 triangles and 120 draw calls per frame; phones 500,000 triangles and 70 draw calls, including instances and shadows. Keep GPU instancing, frustum culling and three smooth distance-based LODs. Keep the small F-key counter showing FPS and actual renderer.info triangles and draw calls; clicking it hides it, and F brings it back. Hide it during capture. No settings panel, title banner or blocking start screen; only minimal controls and status.
+
+Expose window.gameCapture(stage), which immediately renders three representative views without changing saved scores: 0 rising from the sea toward the planet, 1 flying along the rings among ice and rock, 2 the final arch or celebration. Expose a small read-only window.gameState() returning the captain's position, forward direction, shields and current phase. Render and test the captain's facing direction, controls, collisions, checkpoints and replay as far as your environment allows.
+
+--- Second build ---
+
+Make exactly two fixes to the attached three.js flight stage. Build from the attached modules, main.js and screenshots. Change nothing else: preserve the existing look, controls, performance budget, F counter, gameCapture, modular output layout and self-contained index.html.
+
+1. **Music.** Use the attached space-audio.js and space-audio-core.js to play the same synthesized space music. The original piece is a finite 24-second composition that fades in and out. Turn it into a continuous, seamless loop for the whole game, preserving its notes, instruments and ambience without gaps or duplicate overlapping players on replay. Create and resume the Web Audio context only on the first user input (keyboard, click or touch), supporting both pointer and touch ending events for iPhone. In that handler, set navigator.audioSession.type = 'playback' when navigator.audioSession exists. Keep the music playing through the finale and replay. Add a read-only audio field to window.gameState() reporting whether the audio context is running and whether music is active.
+
+2. **Final ring collisions.** In the final section through the actual planetary rings, asteroids force the player into collisions and the captain blinks as if damaged. Note that rings-play.js pulls the captain back toward the center after distance 751 while collision checks continue, with a fixed spherical collision radius.
+- Guarantee a continuous, clearly visible and reachable safe corridor through the final section, wide enough for the captain. Keep both drifting hazards and any decorative debris that could overlap the flight path out of this corridor at all times, including when the player dashes. Preserve the overall dense appearance on either side.
+- Use fair hitboxes that match the visible size and shape of each asteroid, with a modest captain radius; only intentional, clearly readable hazards should cause damage. Decorative scenery must not cause hidden collisions.
+- Disable all damage and damage blinking during every scripted or guided movement, including the opening, the guided final passage, checkpoint transitions and the celebration. Keep the captain fully visible during those periods. Keep collisions fair and active for real hazards during normal player-controlled flight.
+- Test the whole final section with normal and dash speeds, and test a real collision during normal flight, and report the results.
+
+Save the updated reusable modules with the supporting modules, plus main.js and package.json, and bundle everything into a self-contained index.html in the workspace root.
+
+--- Reward moments ---
+
+Add reward moments to the attached flight stage. Model them on the attached Wake the planet reward behavior in planet-play.js and hero.js, and on mushroom-reward.png, where helmeted Watchers appear beside the captain and cheer. Keep the existing look, flight, controls, music, shields, checkpoints, fair collisions, safe final corridor, finale, performance budget, F counter, gameCapture and modular structure. Do not add hazards or change hitboxes. Do not cause damage or blinking because of a reward.
+
+Watchers currently appear only in the finale: crowd.visible is set from finish. Stars are laid out in 23 groups of 6, and a collected star is already hidden because drawing skips loot marked got. The finale has ring arches from distance 778 to 850.
+
+1. Every star group gives one reward when the captain collects a star from that group. Every collected star must stay invisible afterward, including after a checkpoint restore.
+2. Every finale ring arch gives a reward when the captain flies through it. Every arch of that kind must do this.
+3. Add one more varied reward, triggered by the player's action, such as dashing through a clear stretch or restoring a shield by collecting a star while shields are low. Keep it distinct and lightweight.
+4. At every reward moment, including during flight, make the helmeted Watchers visibly appear beside the captain and cheer for a few seconds, facing him and unobscured on desktop and portrait phones. They must not block the flight path or count as collisions. Keep the existing finale celebration.
+5. Keep each reward lightweight, in the existing palette.
+
+Expose rewardMoments in window.gameState(). Add window.gameTest.beforeStarGroup(index) and window.gameTest.beforeArch(index), which put the captain in live flight shortly before that star group or finale arch. These hooks must not freeze the game.
+
+6. At the end of this final stage, after the celebration, show the closing message exactly: Okay, back to work!
+
+Save reusable assets modules, main.js and package.json, and bundle everything into a self-contained index.html in the workspace root.
+
+============================================================
+JOINING THE THREE STAGES
+============================================================
+
+--- Join ---
+
+Join the three attached playable stages into one game, in this order: Wake the planet, Across the glowing sea, then Flight to the rings. Their source is in the first stage, the second stage and the third stage. The effects module is identical in all three stages and is attached once with the first stage; copy it into the supporting modules of the second stage and the third stage. The first stage's play module is also used in the third stage, and the first stage's space audio core module is also used in the third stage. One package.json is attached. Use a lightweight chain: keep each stage's existing code, look, rewards and gameplay, and add a small controller that starts the next stage when the previous one ends. Do not rebuild the stages. Save a complete playable version early so the run fits the cap.
+
+1. Smooth transitions, with no hard cut and no loading screen. After the fourth heart, Wake the planet already glides onward; continue from that glide into the sea crossing. At the end of the sea crossing, carry the captain onward into the flight instead of stopping on the sea result screen.
+2. Continuous music across all three stages. Use the attached space music from the supporting modules of the first stage or the supporting modules of the third stage. Start it on the first input, and keep one player running through both transitions, without restarting or overlapping. The sea stage currently has no music.
+3. Consistent controls in every stage: WASD or arrows to move, Space to jump or flutter, Shift to dash, plus the existing touch controls.
+4. Show one title only at the start: Journey to the Rings. Do not show a title during play. Keep the flight finale closing message exactly: Okay, back to work!
+5. Keep every reward moment, collected items disappearing, and Watchers cheering. Do not introduce unfair collisions.
+
+Expose window.gameTest.nearStageEnd(stage), where stage 0, 1 or 2 places the captain in live play near the end of Wake the planet, the sea crossing, or the flight, so each ending and transition can be tested with real input. Expose window.gameState() with the current stage, the captain position, and whether audio is running and music is active.
+
+Keep the existing performance budget, F counter and gameCapture. Save reusable modules, main.js and package.json, and bundle everything into a self-contained index.html in the workspace root.
