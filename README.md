@@ -2,7 +2,7 @@
 
 A 3D browser game in three stages: wake the planet, cross the sea, and fly to the rings.
 
-**[Play the game](https://journey-to-the-rings.apps.grok.bot)**
+**[Play the game](https://seethesystems.com/journey-to-the-rings/)**
 
 ## Controls
 

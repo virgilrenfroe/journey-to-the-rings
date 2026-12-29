@@ -1,5 +1,5 @@
 import { build } from 'esbuild';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile, copyFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -28,4 +28,6 @@ const result = await build({
 const js = result.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
 await mkdir(join(root, 'dist'), { recursive: true });
 await writeFile(join(root, 'dist/index.html'), html + licenses.join('') + '<script>\n' + js + '\n<\/script>\n');
+await copyFile(join(root, 'assets/share-card.jpg'), join(root, 'dist/share-card.jpg'));
+await writeFile(join(root, 'dist/.nojekyll'), '');
 console.log('Built dist/index.html');
